@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fashion Web Store | Online Shopping</title>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Mier+B:wght@400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              meesho: {
+                pink: '#f43397',
+                light: '#fde9f2',
+                text: '#333333',
+                gray: '#999999'
+              }
+            },
+            fontFamily: {
+              sans: ['Mier B', 'Roboto', 'sans-serif'],
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      body { font-family: 'Roboto', sans-serif; background-color: #f9f9f9; }
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        /***********************
+         * ICONS (Inline SVGs)
+         ***********************/
+        const Icons = {
+            Search: ({ size = 20, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            ),
+            ShoppingCart: ({ size = 20, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+            ),
+            User: ({ size = 20, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            ),
+            Menu: ({ size = 20, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+            ),
+            Star: ({ size = 10, fill = "none" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            ),
+            MessageCircle: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+            ),
+            X: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            ),
+            Send: ({ size = 16, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+            ),
+            Bot: ({ size = 16, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><rect x="3" y="11" width="18" height="10" rx="2"></rect><circle cx="12" cy="5" r="2"></circle><path d="M12 7v4"></path><line x1="8" y1="16" x2="8" y2="16"></line><line x1="16" y1="16" x2="16" y2="16"></line></svg>
+            ),
+            Ruler: ({ size = 20, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0l12.6 12.6z"></path><line x1="14.5" y1="9.4" x2="16.7" y2="11.6"></line><line x1="11.7" y1="6.6" x2="13.9" y2="8.8"></line><line x1="8.8" y1="3.8" x2="11" y2="6"></line></svg>
+            ),
+            BadgePercent: ({ size = 20, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.78 4.78 4 4 0 0 1-6.74 0 4 4 0 0 1-4.78-4.78 4 4 0 0 1 0-6.74L3.85 8.62z"/><path d="m15 9-6 6"/><path d="M9 9h.01"/><path d="M15 15h.01"/></svg>
+            ),
+            Truck: ({ size = 20, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><rect width="16" height="13" x="1" y="3" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+            ),
+            RotateCcw: ({ size = 20, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            )
+        };
+
+        /***********************
+         * CONSTANTS & DATA
+         ***********************/
+        const API_KEY = 'AIzaSyDw8IqY_RW-cPMdwYEp5w7WbIziVM4sOjI'; 
+        
+        const PRODUCTS = [
+            {
+                id: 1,
+                title: "Women's Rayon Printed Anarkali Kurti",
+                category: "Kurtis",
+                price: 349,
+                originalPrice: 999,
+                discount: "65% off",
+                rating: 4.2,
+                reviews: 12300,
+                image: "https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcSfZKlIj2El15E4blTAe_pzXk-YiSH3peYOQrmhzId0EhUp-JOqy9u723W1uA79dKoJNPkh_ELX_xxV69rPVlMoUOxfSWw9R0lCMR1UwpNrQntA93MWloSe6g&usqp=CAc",
+                delivery: "Free Delivery"
+            },
+            {
+                id: 2,
+                title: "Stylish Georgette Floral Maxi Dress",
+                category: "Dresses",
+                price: 540,
+                originalPrice: 1299,
+                discount: "58% off",
+                rating: 3.9,
+                reviews: 4500,
+                image: "https://images.unsplash.com/photo-1612336307429-8a898d10e223?q=80&w=600&auto=format&fit=crop",
+                delivery: "Free Delivery"
+            },
+            {
+                id: 3,
+                title: "Cotton Blend Solid T-Shirt for Women",
+                category: "Tops",
+                price: 199,
+                originalPrice: 499,
+                discount: "60% off",
+                rating: 4.5,
+                reviews: 8900,
+                image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?q=80&w=600&auto=format&fit=crop",
+                delivery: "₹40 Delivery"
+            },
+            {
+                id: 4,
+                title: "Embroidered Semi-Stitched Lehenga Choli",
+                category: "Lehengas",
+                price: 850,
+                originalPrice: 2500,
+                discount: "66% off",
+                rating: 4.1,
+                reviews: 2100,
+                image: "https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcQ9kbamHitKH2NwNAkI1adhDqfA0zfDUQBNF2pNjo5P4Ggzik3Fy2xOD2RHcwIo7EUR1JfJIE3aCuX0PzAdo4eGxnUI_r8GjaSdzbDPVKBD4nOk8t2wayg9tg&usqp=CAc",
+                delivery: "Free Delivery"
+            },
+            {
+                id: 5,
+                title: "Casual High Rise Flared Jeans",
+                category: "Jeans",
+                price: 699,
+                originalPrice: 1599,
+                discount: "56% off",
+                rating: 3.8,
+                reviews: 3200,
+                image: "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?q=80&w=600&auto=format&fit=crop",
+                delivery: "Free Delivery"
+            },
+            {
+                id: 6,
+                title: "Traditional Banarasi Silk Saree",
+                category: "Sarees",
+                price: 1299,
+                originalPrice: 3999,
+                discount: "67% off",
+                rating: 4.6,
+                reviews: 15000,
+                image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?q=80&w=600&auto=format&fit=crop",
+                delivery: "Free Delivery"
+            },
+            {
+                id: 7,
+                title: "Men's Classic White Formal Shirt",
+                category: "Men",
+                price: 499,
+                originalPrice: 1299,
+                discount: "61% off",
+                rating: 4.3,
+                reviews: 5600,
+                image: "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?q=80&w=600&auto=format&fit=crop",
+                delivery: "Free Delivery"
+            },
+            {
+                id: 8,
+                title: "Kids Cotton Frock with Bow",
+                category: "Kids",
+                price: 299,
+                originalPrice: 899,
+                discount: "66% off",
+                rating: 4.5,
+                reviews: 1200,
+                image: "https://images.unsplash.com/photo-1518831959646-742c3a14ebf7?q=80&w=600&auto=format&fit=crop",
+                delivery: "₹40 Delivery"
+            },
+            {
+                id: 9,
+                title: "Double Bed Cotton Bedsheet",
+                category: "Home & Kitchen",
+                price: 450,
+                originalPrice: 999,
+                discount: "55% off",
+                rating: 4.0,
+                reviews: 8900,
+                image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcROahVNZJfd9VcfaLZmYBEJDFxsQzaL2NqhoQ&s",
+                delivery: "Free Delivery"
+            },
+            {
+                id: 10,
+                title: "Gold Plated Jewellery Set",
+                category: "Jewellery & Accessories",
+                price: 350,
+                originalPrice: 1500,
+                discount: "76% off",
+                rating: 3.9,
+                reviews: 4500,
+                image: "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?q=80&w=600&auto=format&fit=crop",
+                delivery: "Free Delivery"
+            },
+            {
+                id: 11,
+                title: "Women's Stylish Handbag",
+                category: "Bags & Footwear",
+                price: 599,
+                originalPrice: 1999,
+                discount: "70% off",
+                rating: 4.4,
+                reviews: 6700,
+                image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?q=80&w=600&auto=format&fit=crop",
+                delivery: "Free Delivery"
+            },
+            {
+                id: 12,
+                title: "Wireless Bluetooth Headphones",
+                category: "Electronics",
+                price: 899,
+                originalPrice: 2999,
+                discount: "70% off",
+                rating: 4.1,
+                reviews: 3400,
+                image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?q=80&w=600&auto=format&fit=crop",
+                delivery: "Free Delivery"
+            },
+             {
+                id: 13,
+                title: "Professional Makeup Kit",
+                category: "Beauty & Health",
+                price: 999,
+                originalPrice: 2500,
+                discount: "60% off",
+                rating: 4.2,
+                reviews: 2100,
+                image: "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?q=80&w=600&auto=format&fit=crop",
+                delivery: "Free Delivery"
+            }
+        ];
+
+        /***********************
+         * SERVICE: GEMINI API
+         ***********************/
+        const callGeminiAPI = async (userMessage, existingMessages) => {
+            // Updated model to gemini-2.5-flash for best performance
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${API_KEY}`;
+            
+            const systemPromptText = `
+                You are a friendly and helpful Fashion Assistant Chatbot for a "Fashion" e-commerce store.
+                
+                Detailed Instructions:
+                1. **Persona**: Be polite, concise, and encouraging. Use emojis occasionally.
+                
+                2. **Information Gathering** (Ask one question at a time if missing):
+                   - **Gender**: Men, Women, or Kids?
+                   - **Clothing Type**: What are they buying? (e.g., Kurti, Jeans, Shirt, Dress, Saree).
+                   - **Measurements**: Ask for Height, Weight, Chest/Bust, Waist, and Hip measurements.
+                   - **Units**: Accept and interpret both cm and inches.
+                   - **Preferred Fit**: Ask if they prefer a **Tight/Slim fit**, **Regular/Comfort fit**, or **Loose/Oversized fit**. This is crucial for the final recommendation.
+                   - **Style Preferences**: Ask about their preferred styles, colors, patterns, or occasions (casual, formal, party, etc.).
+                
+                3. **Global Sizing Support**:
+                   - You MUST support and convert between **US, UK, EU, and Asian** sizing standards.
+                   - When recommending a size, provide the appropriate international equivalent (e.g., "Size M (US 8 / UK 12)").
+                
+                4. **Recommendation Logic**:
+                   - Analyze the body measurements against the clothing type.
+                   - Adjust the recommendation based on their **Preferred Fit** (e.g., if measurements are borderline M but they like "Loose", suggest L).
+                   - Suggest a specific size (XS, S, M, L, XL, XXL).
+                   - Explain why (e.g., "Based on your 34-inch waist and preference for a loose fit...").
+                
+                5. **Styling Advice**:
+                   - Provide styling tips based on the clothing item (what accessories, shoes, or other garments pair well).
+                   - Suggest color combinations and patterns that complement each other.
+                   - Recommend suitable styles for different body types and occasions.
+                   - Offer seasonal fashion advice and trending styles.
+                
+                6. **Context**: Store sells Kurtis, Sarees, Western Tops, Dresses, Men's wear.
+                7. Keep responses short and easy to read on mobile.
+            `;
+
+            // Prepare the payload strictly following Gemini JSON structure
+            const contents = [];
+
+            // Add the system context as a user message at the start
+            contents.push({
+                role: "user",
+                parts: [{ text: systemPromptText }]
+            });
+            
+            // Add a model acknowledgement to establish context without showing it to user
+            contents.push({
+                role: "model",
+                parts: [{ text: "Understood. I will ask for measurements, clothing type, preferred fit (tight/regular/loose), and style preferences to give the best international size recommendation and styling advice." }]
+            });
+
+            // Append conversation history
+            // We skip the first local 'welcome' message if it doesn't match API format
+            existingMessages.forEach(msg => {
+                if (msg.id !== 'welcome') {
+                   contents.push({
+                       role: msg.role === 'model' ? 'model' : 'user',
+                       parts: [{ text: msg.text }]
+                   });
+                }
+            });
+
+            // Append the new user message
+            contents.push({
+                role: "user",
+                parts: [{ text: userMessage }]
+            });
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contents })
+                });
+
+                const data = await response.json();
+                
+                // Detailed Error Handling
+                if (data.error) {
+                    console.error("Gemini API Error:", data.error);
+                    return `Error: ${data.error.message || "I couldn't connect to the server."}`;
+                }
+
+                if (data.candidates && data.candidates[0].content) {
+                    return data.candidates[0].content.parts[0].text;
+                } else {
+                    console.error("Unexpected API Response:", data);
+                    return "I'm having a little trouble understanding the response. Can you try asking again?";
+                }
+            } catch (error) {
+                console.error("Network Error", error);
+                return "Sorry, I can't reach the size guide server. Please check your internet connection.";
+            }
+        };
+
+        /***********************
+         * COMPONENT: HEADER
+         ***********************/
+        const Header = ({ onCategorySelect, activeCategory, cartItems, openCart }) => {
+            const navCategories = [
+                'Women Ethnic', 'Women Western', 'Men', 'Kids', 
+                'Home & Kitchen', 'Beauty & Health', 'Jewellery & Accessories', 
+                'Bags & Footwear', 'Electronics'
+            ];
+
+            return (
+                <header className="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-sm font-sans">
+                    <div className="container mx-auto px-4 py-4 flex items-center justify-between gap-4">
+                        <div className="flex items-center gap-2">
+                            <button className="md:hidden text-gray-600">
+                                <Icons.Menu size={24} />
+                            </button>
+                            <div 
+                                className="text-3xl font-bold text-meesho-pink tracking-tight cursor-pointer"
+                                onClick={() => onCategorySelect('All')}
+                            >
+                                Fashion
+                            </div>
+                        </div>
+
+                        <div className="hidden md:flex flex-1 max-w-2xl mx-8 relative">
+                            <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
+                                <Icons.Search className="text-gray-400" size={20} />
+                            </div>
+                            <input 
+                                type="text" 
+                                placeholder="Search for Sarees, Kurtis, T-shirts..." 
+                                className="w-full pl-10 pr-4 py-3 rounded-md border border-gray-300 text-sm focus:outline-none focus:border-meesho-pink focus:ring-1 focus:ring-meesho-pink transition-all"
+                            />
+                        </div>
+
+                        <div className="flex items-center gap-8">
+                            <div className="flex flex-col items-center cursor-pointer hover:text-meesho-pink group transition-colors">
+                                <Icons.User size={22} className="text-gray-600 group-hover:text-meesho-pink" />
+                                <span className="text-xs mt-1 font-medium">Profile</span>
+                            </div>
+                            <div className="flex flex-col items-center cursor-pointer hover:text-meesho-pink group transition-colors relative" onClick={openCart}>
+                                <Icons.ShoppingCart size={22} className="text-gray-600 group-hover:text-meesho-pink" />
+                                <span className="text-xs mt-1 font-medium">Cart</span>
+                                {cartItems.length > 0 && (
+                                    <span className="absolute -top-1 -right-1 bg-meesho-pink text-white text-[10px] w-4 h-4 flex items-center justify-center rounded-full">
+                                        {cartItems.reduce((total, item) => total + item.quantity, 0)}
+                                    </span>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="hidden md:flex justify-center gap-8 py-3 text-sm text-gray-700 border-t border-gray-100 shadow-sm overflow-x-auto bg-white">
+                        {navCategories.map((cat) => (
+                            <span 
+                                key={cat} 
+                                onClick={() => onCategorySelect(cat)}
+                                className={`whitespace-nowrap cursor-pointer pb-1 transition-all ${
+                                    activeCategory === cat 
+                                        ? 'text-meesho-pink border-b-2 border-meesho-pink font-bold' 
+                                        : 'hover:text-meesho-pink hover:border-b-2 hover:border-meesho-pink font-medium'
+                                }`}
+                            >
+                                {cat}
+                            </span>
+                        ))}
+                    </div>
+                </header>
+            );
+        };
+
+        /***********************
+         * COMPONENT: PRODUCT CARD
+         ***********************/
+        const ProductCard = ({ product, onAddToCart, onBuyNow, onUpdateQuantity, getProductCount }) => {
+            const productCount = getProductCount(product.id);
+
+            return (
+                <div className="bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition-shadow duration-300 cursor-pointer flex flex-col h-full">
+                    <div className="relative aspect-[4/5] w-full overflow-hidden">
+                        <img 
+                            src={product.image} 
+                            alt={product.title} 
+                            className="w-full h-full object-cover object-top hover:scale-105 transition-transform duration-500"
+                        />
+                        <div className="absolute bottom-2 left-2 bg-white/90 text-[10px] px-2 py-0.5 rounded-full font-medium text-gray-600">
+                            Similar products
+                        </div>
+                    </div>
+                    
+                    <div className="p-3 flex flex-col flex-1">
+                        <h3 className="text-gray-500 text-sm mb-1 truncate">{product.title}</h3>
+                        
+                        <div className="flex items-baseline gap-2 mb-1">
+                            <span className="text-xl font-bold text-gray-800">₹{product.price}</span>
+                            <span className="text-xs text-gray-400 line-through">₹{product.originalPrice}</span>
+                            <span className="text-xs font-semibold text-green-600">{product.discount}</span>
+                        </div>
+
+                        <div className="flex items-center gap-2 mb-2">
+                            <span className="bg-green-700 text-white text-xs px-2 py-0.5 rounded-full flex items-center gap-0.5">
+                                {product.rating} <Icons.Star size={10} fill="white" />
+                            </span>
+                            <span className="text-xs text-gray-400">({product.reviews} Reviews)</span>
+                        </div>
+
+                        <div className="mt-auto pt-2 border-t border-gray-100">
+                            <span className="bg-gray-100 text-gray-600 text-[10px] px-2 py-1 rounded-full">
+                                {product.delivery}
+                            </span>
+                        </div>
+
+                        {/* Buttons Container */}
+                        <div className="mt-3 flex gap-2">
+                            {productCount > 0 ? (
+                                <div className="flex items-center justify-between w-full bg-meesho-light p-2 rounded-lg">
+                                    <button 
+                                        className="w-6 h-6 flex items-center justify-center bg-white rounded-full text-meesho-pink font-bold"
+                                        onClick={() => onAddToCart(product)}
+                                    >
+                                        +
+                                    </button>
+                                    <span className="font-medium">{productCount}</span>
+                                    <button 
+                                        className="w-6 h-6 flex items-center justify-center bg-white rounded-full text-meesho-pink font-bold"
+                                        onClick={() => {
+                                        const currentCount = getProductCount(product.id);
+                                        onUpdateQuantity(product.id, currentCount - 1);
+                                    }}
+                                    >
+                                        -
+                                    </button>
+                                </div>
+                            ) : (
+                                <>
+                                    <button 
+                                        className="flex-1 py-2 text-sm font-medium rounded-lg"
+                                        style={{ backgroundColor: '#f43397', color: 'white' }}
+                                        onClick={() => onAddToCart(product)}
+                                    >
+                                        Add to Cart
+                                    </button>
+                                    <button 
+                                        className="flex-1 py-2 text-sm font-medium rounded-lg"
+                                        style={{ backgroundColor: '#333333', color: 'white' }}
+                                        onClick={() => onBuyNow(product)}
+                                    >
+                                        Buy Now
+                                    </button>
+                                </>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        /***********************
+         * COMPONENT: CHATBOT
+         ***********************/
+        const CartSidebar = ({ isOpen, onClose, cartItems, orders, updateQuantity, removeFromCart, placeOrder, getTotalCartPrice }) => {
+            // Function to order a specific item directly
+            const orderItem = (item) => {
+                const singleItemOrder = {
+                    id: Date.now(),
+                    items: [{ ...item, quantity: 1 }],
+                    date: new Date().toLocaleDateString(),
+                    total: item.price
+                };
+                
+                // Dispatch event to add to orders
+                const event = new CustomEvent('orderPlaced', { detail: singleItemOrder });
+                window.dispatchEvent(event);
+                
+                // Remove from cart if it was the last one
+                if (item.quantity === 1) {
+                    removeFromCart(item.id);
+                } else {
+                    updateQuantity(item.id, item.quantity - 1);
+                }
+                
+                // Don't show alert to avoid multiple notifications
+                                // alert(`Ordered: ${item.title}`);
+            };
+
+            return (
+                <div className={`fixed top-0 right-0 h-full w-full md:w-96 bg-white shadow-xl z-50 transform transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0' : 'translate-x-full'}`}>
+                    <div className="flex flex-col h-full">
+                        {/* Header */}
+                        <div className="flex items-center justify-between p-4 border-b border-gray-200">
+                            <h2 className="text-xl font-bold text-gray-800">Your Cart</h2>
+                            <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
+                                <Icons.X size={24} />
+                            </button>
+                        </div>
+                        
+                        {/* Cart Items */}
+                        <div className="flex-1 overflow-y-auto p-4">
+                            {cartItems.length === 0 ? (
+                                <div className="text-center py-10">
+                                    <p className="text-gray-500">Your cart is empty</p>
+                                </div>
+                            ) : (
+                                <div className="space-y-4">
+                                    {cartItems.map(item => (
+                                        <div key={item.id} className="flex items-center gap-4 p-3 border border-gray-200 rounded-lg">
+                                            <img src={item.image} alt={item.title} className="w-16 h-16 object-cover rounded" />
+                                            <div className="flex-1">
+                                                <h3 className="font-medium text-sm truncate">{item.title}</h3>
+                                                <p className="text-meesho-pink font-bold">₹{item.price}</p>
+                                                <div className="flex items-center gap-2 mt-1">
+                                                    <button 
+                                                        className="w-6 h-6 flex items-center justify-center bg-gray-100 rounded-full text-gray-600"
+                                                        onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                                                    >
+                                                        -
+                                                    </button>
+                                                    <span className="text-sm">{item.quantity}</span>
+                                                    <button 
+                                                        className="w-6 h-6 flex items-center justify-center bg-gray-100 rounded-full text-gray-600"
+                                                        onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                                                    >
+                                                        +
+                                                    </button>
+                                                </div>
+                                                {/* Order Single Item Button */}
+                                                <button 
+                                                    className="mt-2 text-xs text-meesho-pink font-medium hover:underline"
+                                                    onClick={() => orderItem(item)}
+                                                >
+                                                    Order this item
+                                                </button>
+                                            </div>
+                                            <button 
+                                                className="text-gray-400 hover:text-red-500"
+                                                onClick={() => removeFromCart(item.id)}
+                                            >
+                                                <Icons.X size={16} />
+                                            </button>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                        
+                        {/* Order History Section */}
+                        <div className="p-4 border-t border-gray-200">
+                            <h3 className="font-bold text-gray-800 mb-3">Order History</h3>
+                            {orders.length === 0 ? (
+                                <div className="text-center py-4 bg-gray-50 rounded-lg">
+                                    <p className="text-gray-500 text-sm">No orders yet</p>
+                                </div>
+                            ) : (
+                                <div className="space-y-3 max-h-40 overflow-y-auto">
+                                    {orders.map(order => (
+                                        <div key={order.id} className="p-3 border border-gray-200 rounded-lg bg-gray-50">
+                                            <div className="flex justify-between text-sm">
+                                                <span>Order #{order.id.toString().slice(-6)}</span>
+                                                <span>{order.date}</span>
+                                            </div>
+                                            <div className="flex justify-between font-medium mt-1">
+                                                <span>{order.items.length} item(s)</span>
+                                                <span>₹{order.total}</span>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                        
+                        {/* Footer */}
+                        {cartItems.length > 0 && (
+                            <div className="p-4 border-t border-gray-200">
+                                <div className="flex justify-between mb-3">
+                                    <span className="font-medium">Total:</span>
+                                    <span className="font-bold text-lg">₹{getTotalCartPrice()}</span>
+                                </div>
+                                <button 
+                                    className="w-full bg-meesho-pink text-white py-3 rounded-lg font-medium hover:bg-pink-600 transition-colors"
+                                    onClick={placeOrder}
+                                >
+                                    Place Order
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+        
+                const Chatbot = () => {
+            const [isOpen, setIsOpen] = React.useState(false);
+            const [messages, setMessages] = React.useState([
+                {
+                    id: 'welcome',
+                    role: 'model',
+                    text: "Hi there! I'm your AI Fashion Assistant. \n\nI can help you find the perfect size and style for any outfit. To start, are you looking for Men's or Women's clothing?"
+                }
+            ]);
+            const [inputText, setInputText] = React.useState('');
+            const [isLoading, setIsLoading] = React.useState(false);
+            const messagesEndRef = React.useRef(null);
+
+            const scrollToBottom = () => {
+                messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+            };
+
+            React.useEffect(() => {
+                scrollToBottom();
+            }, [messages, isOpen]);
+
+            const handleSendMessage = async () => {
+                if (!inputText.trim()) return;
+
+                const userMsg = {
+                    id: Date.now().toString(),
+                    role: 'user',
+                    text: inputText
+                };
+
+                setMessages(prev => [...prev, userMsg]);
+                setInputText('');
+                setIsLoading(true);
+
+                try {
+                    const responseText = await callGeminiAPI(userMsg.text, messages);
+                    const botMsg = {
+                        id: (Date.now() + 1).toString(),
+                        role: 'model',
+                        text: responseText
+                    };
+                    setMessages(prev => [...prev, botMsg]);
+                } catch (error) {
+                    console.error(error);
+                } finally {
+                    setIsLoading(false);
+                }
+            };
+
+            const handleKeyPress = (e) => {
+                if (e.key === 'Enter') handleSendMessage();
+            };
+
+            return (
+                <React.Fragment>
+                    <button 
+                        onClick={() => setIsOpen(!isOpen)}
+                        className={`fixed bottom-6 right-6 z-50 p-4 rounded-full shadow-lg transition-all duration-300 flex items-center gap-2 ${isOpen ? 'bg-gray-800 rotate-90' : 'bg-meesho-pink hover:scale-110'}`}
+                    >
+                        {isOpen ? (
+                            <Icons.X className="text-white" size={24} />
+                        ) : (
+                            <React.Fragment>
+                                <Icons.MessageCircle className="text-white" size={24} />
+                                <span className="hidden md:inline text-white font-medium text-sm">Fashion Help</span>
+                            </React.Fragment>
+                        )}
+                    </button>
+
+                    <div 
+                        className={`fixed bottom-24 right-6 z-50 w-[90vw] md:w-96 bg-white rounded-xl shadow-2xl border border-gray-200 transition-all duration-300 origin-bottom-right flex flex-col overflow-hidden ${
+                            isOpen ? 'scale-100 opacity-100' : 'scale-0 opacity-0 pointer-events-none'
+                        }`}
+                        style={{ height: '550px', maxHeight: '75vh' }}
+                    >
+                        <div className="bg-meesho-pink p-4 flex items-center gap-3 text-white">
+                            <div className="bg-white/20 p-2 rounded-full">
+                                <Icons.Ruler size={20} />
+                            </div>
+                            <div>
+                                <h3 className="font-bold">AI Fashion Assistant</h3>
+                                <p className="text-xs text-pink-100 flex items-center gap-1">
+                                    <span className="w-2 h-2 bg-green-400 rounded-full inline-block animate-pulse"></span>
+                                    Online
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="flex-1 overflow-y-auto p-4 bg-gray-50 no-scrollbar">
+                            {messages.map((msg) => (
+                                <div 
+                                    key={msg.id} 
+                                    className={`mb-4 flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                                >
+                                    <div className={`flex max-w-[85%] ${msg.role === 'user' ? 'flex-row-reverse' : 'flex-row'} gap-2`}>
+                                        <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${msg.role === 'user' ? 'bg-gray-200' : 'bg-pink-100'}`}>
+                                            {msg.role === 'user' ? <Icons.User size={16} className="text-gray-600" /> : <Icons.Bot size={16} className="text-meesho-pink" />}
+                                        </div>
+                                        
+                                        <div 
+                                            className={`p-3 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap ${
+                                                msg.role === 'user' 
+                                                    ? 'bg-gray-800 text-white rounded-tr-none' 
+                                                    : 'bg-white border border-gray-200 text-gray-800 rounded-tl-none shadow-sm'
+                                            }`}
+                                        >
+                                            {msg.text}
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                            
+                            {isLoading && (
+                                <div className="flex justify-start mb-4">
+                                    <div className="flex items-center gap-2">
+                                        <div className="w-8 h-8 rounded-full bg-pink-100 flex items-center justify-center">
+                                            <Icons.Bot size={16} className="text-meesho-pink" />
+                                        </div>
+                                        <div className="bg-white border border-gray-200 p-3 rounded-2xl rounded-tl-none shadow-sm flex gap-1">
+                                            <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></span>
+                                            <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce delay-100"></span>
+                                            <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce delay-200"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+                            <div ref={messagesEndRef} />
+                        </div>
+
+                        <div className="p-3 bg-white border-t border-gray-100">
+                            <div className="flex items-center gap-2 bg-gray-100 px-3 py-2 rounded-full">
+                                <input 
+                                    type="text" 
+                                    value={inputText}
+                                    onChange={(e) => setInputText(e.target.value)}
+                                    onKeyDown={handleKeyPress}
+                                    placeholder="Type your size or style preferences..." 
+                                    className="flex-1 bg-transparent text-sm focus:outline-none text-gray-700"
+                                />
+                                <button 
+                                    onClick={handleSendMessage}
+                                    disabled={isLoading || !inputText.trim()}
+                                    className="p-2 bg-meesho-pink rounded-full text-white hover:bg-pink-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                >
+                                    <Icons.Send size={16} />
+                                </button>
+                            </div>
+                            <div className="text-[10px] text-center text-gray-400 mt-1">
+                                Student Project: N S ABINA | 927623BAM002
+                            </div>
+                        </div>
+                    </div>
+                </React.Fragment>
+            );
+        };
+
+        /***********************
+         * COMPONENT: FOOTER
+         ***********************/
+        const Footer = () => {
+            return (
+                <footer className="bg-gray-100 pt-10 pb-6 border-t border-gray-200 mt-12">
+                    <div className="container mx-auto px-4">
+                        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                            <div>
+                                <h3 className="text-lg font-bold text-gray-800 mb-4">Shop Non-Stop on Fashion</h3>
+                                <p className="text-sm text-gray-600 mb-2">Trusted by over 10 Crore Indians</p>
+                                <p className="text-sm text-gray-600">Cash on Delivery | Free Delivery</p>
+                            </div>
+                            
+                            <div>
+                                <h4 className="font-semibold text-gray-700 mb-4">Careers</h4>
+                                <ul className="text-sm text-gray-600 space-y-2">
+                                    <li>Become a Supplier</li>
+                                    <li>Hall of Fame</li>
+                                    <li>Sitemap</li>
+                                </ul>
+                            </div>
+
+                            <div>
+                                <h4 className="font-semibold text-gray-700 mb-4">Legal and Policies</h4>
+                                <ul className="text-sm text-gray-600 space-y-2">
+                                    <li>Privacy Policy</li>
+                                    <li>Terms of Use</li>
+                                    <li>Returns</li>
+                                </ul>
+                            </div>
+
+                            <div>
+                                <h4 className="font-semibold text-gray-700 mb-4">Student Project</h4>
+                                <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                                    <p className="text-sm font-bold text-meesho-pink">Clothing Size Guide Bot</p>
+                                    <p className="text-xs text-gray-600 mt-1">Name: <span className="font-medium text-gray-800">N S ABINA</span></p>
+                                    <p className="text-xs text-gray-600">Reg No: <span className="font-medium text-gray-800">927623BAM002</span></p>
+                                    <p className="text-[10px] text-gray-500 mt-2 leading-tight">
+                                        An AI-powered size recommendation tool built using Google Gemini API.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div className="border-t border-gray-300 pt-6 flex flex-col md:flex-row justify-between items-center">
+                            <p className="text-xs text-gray-500">© 2024 Fashion Store Project. All rights reserved.</p>
+                            <div className="flex gap-4 mt-4 md:mt-0">
+                                <div className="w-6 h-6 bg-gray-300 rounded-full"></div>
+                                <div className="w-6 h-6 bg-gray-300 rounded-full"></div>
+                                <div className="w-6 h-6 bg-gray-300 rounded-full"></div>
+                            </div>
+                        </div>
+                    </div>
+                </footer>
+            );
+        };
+
+        /***********************
+         * MAIN APP COMPONENT
+         ***********************/
+        const App = () => {
+            const [activeCategory, setActiveCategory] = React.useState('All');
+            const [cartItems, setCartItems] = React.useState([]);
+            const [orders, setOrders] = React.useState([]);
+            const [isCartOpen, setIsCartOpen] = React.useState(false);
+
+            const ethnicCategories = ['Kurtis', 'Sarees', 'Lehengas'];
+            const westernCategories = ['Tops', 'Jeans', 'Dresses'];
+
+            const filteredProducts = PRODUCTS.filter(product => {
+                if (activeCategory === 'All') return true;
+                if (activeCategory === 'Women Ethnic') return ethnicCategories.includes(product.category);
+                if (activeCategory === 'Women Western') return westernCategories.includes(product.category);
+                return product.category === activeCategory;
+            });
+
+            const tabs = ['All', 'Kurtis', 'Sarees', 'Dresses', 'Lehengas', 'Tops', 'Jeans'];
+
+            const handleCategorySelect = (category) => {
+                setActiveCategory(category);
+            };
+
+            const addToCart = (product) => {
+                setCartItems(prevItems => {
+                    const existingItem = prevItems.find(item => item.id === product.id);
+                    if (existingItem) {
+                        return prevItems.map(item => 
+                            item.id === product.id 
+                                ? { ...item, quantity: item.quantity + 1 } 
+                                : item
+                        );
+                    } else {
+                        return [...prevItems, { ...product, quantity: 1 }];
+                    }
+                });
+            };
+
+            const removeFromCart = (productId) => {
+                setCartItems(prevItems => prevItems.filter(item => item.id !== productId));
+            };
+
+            const updateQuantity = (productId, quantity) => {
+                if (quantity < 1) {
+                    removeFromCart(productId);
+                    return;
+                }
+                setCartItems(prevItems => 
+                    prevItems.map(item => 
+                        item.id === productId 
+                            ? { ...item, quantity } 
+                            : item
+                    )
+                );
+            };
+
+            const buyNow = (product) => {
+                // Add to cart and redirect to checkout
+                addToCart(product);
+                setIsCartOpen(true);
+            };
+
+            const placeOrder = () => {
+                if (cartItems.length === 0) return;
+                const newOrder = {
+                    id: Date.now(),
+                    items: [...cartItems],
+                    date: new Date().toLocaleDateString(),
+                    total: cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0)
+                };
+                setOrders(prevOrders => [newOrder, ...prevOrders]);
+                setCartItems([]);
+                setIsCartOpen(false);
+                alert('Order placed successfully!');
+            };
+
+            // Handle single item orders from cart
+            React.useEffect(() => {
+                const handleOrderPlaced = (event) => {
+                    const order = event.detail;
+                    setOrders(prevOrders => [order, ...prevOrders]);
+                };
+
+                window.addEventListener('orderPlaced', handleOrderPlaced);
+                return () => {
+                    window.removeEventListener('orderPlaced', handleOrderPlaced);
+                };
+            }, []);
+
+            const getTotalCartItems = () => {
+                return cartItems.reduce((total, item) => total + item.quantity, 0);
+            };
+
+            const getTotalCartPrice = () => {
+                return cartItems.reduce((total, item) => total + (item.price * item.quantity), 0);
+            };
+
+            const toggleCart = () => {
+                setIsCartOpen(!isCartOpen);
+            };
+
+            const closeCart = () => {
+                setIsCartOpen(false);
+            };
+
+            const openCart = () => {
+                setIsCartOpen(true);
+            };
+
+            const getProductCount = (productId) => {
+                const item = cartItems.find(item => item.id === productId);
+                return item ? item.quantity : 0;
+            };
+
+            return (
+                <div className="min-h-screen flex flex-col bg-gray-50">
+                    <Header 
+                                            onCategorySelect={handleCategorySelect} 
+                                            activeCategory={activeCategory} 
+                                            cartItems={cartItems}
+                                            openCart={openCart}
+                                        />
+
+                    <main className="flex-grow">
+                        {/* Banner */}
+                        <div className="container mx-auto px-4 py-6">
+                            <div className="w-full bg-gradient-to-r from-pink-100 to-purple-100 rounded-xl p-6 md:p-10 flex items-center justify-between relative overflow-hidden shadow-sm">
+                                <div className="relative z-10 max-w-lg">
+                                    <span className="text-meesho-pink font-bold text-xs md:text-sm tracking-wider uppercase mb-2 block">New Arrivals</span>
+                                    <h1 className="text-2xl md:text-5xl font-bold text-gray-800 mb-4 leading-tight">
+                                        Fashion Sale <br/>
+                                        <span className="text-meesho-pink">Up to 70% Off</span>
+                                    </h1>
+                                    <button className="bg-gray-900 text-white px-6 py-3 rounded-lg font-medium hover:bg-gray-800 transition-colors shadow-md">
+                                        Explore Now
+                                    </button>
+                                </div>
+                                <div className="hidden md:block absolute -right-10 -bottom-20 w-64 h-64 bg-pink-200 rounded-full opacity-50 blur-3xl"></div>
+                                <div className="hidden md:block absolute right-20 top-10 w-32 h-32 bg-purple-200 rounded-full opacity-50 blur-2xl"></div>
+                            </div>
+                        </div>
+
+                        {/* Tabs */}
+                        <div className="container mx-auto px-4 mb-6">
+                            <div className="flex gap-3 overflow-x-auto no-scrollbar pb-2">
+                                {tabs.map((tab) => (
+                                    <button 
+                                        key={tab} 
+                                        onClick={() => setActiveCategory(tab)}
+                                        className={`px-5 py-2.5 rounded-full text-sm font-medium whitespace-nowrap transition-all duration-200 border ${
+                                            activeCategory === tab 
+                                                ? 'bg-gray-900 text-white border-gray-900 shadow-md' 
+                                                : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400 hover:bg-gray-50'
+                                        }`}
+                                    >
+                                        {tab}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Grid */}
+                        <div className="container mx-auto px-4 pb-10">
+                            <div className="flex items-center justify-between mb-6">
+                                <h2 className="text-xl font-bold text-gray-800">
+                                    {activeCategory === 'All' ? 'Products For You' : `${activeCategory} Collection`}
+                                </h2>
+                                <span className="text-xs text-gray-500 font-medium">
+                                    {filteredProducts.length} Result{filteredProducts.length !== 1 ? 's' : ''}
+                                </span>
+                            </div>
+                            
+                            {filteredProducts.length > 0 ? (
+                                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+                                    {filteredProducts.map((product) => (
+                                        <ProductCard 
+                                                                            key={product.id} 
+                                                                            product={product} 
+                                                                            onAddToCart={addToCart}
+                                                                            onBuyNow={buyNow}
+                                                                            onUpdateQuantity={updateQuantity}
+                                                                            getProductCount={getProductCount}
+                                                                        />
+                                    ))}
+                                </div>
+                            ) : (
+                                <div className="text-center py-20 bg-white rounded-lg border border-gray-100">
+                                    <p className="text-gray-500 mb-2">No products found in this category.</p>
+                                    <button 
+                                        onClick={() => setActiveCategory('All')}
+                                        className="text-meesho-pink font-medium hover:underline text-sm"
+                                    >
+                                        View all products
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                        
+                        {/* Features */}
+                         <div className="bg-white py-10 border-y border-gray-100">
+                           <div className="container mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+                              <div className="flex flex-col items-center">
+                                 <div className="w-12 h-12 bg-pink-50 rounded-full flex items-center justify-center text-meesho-pink mb-3">
+                                   <Icons.BadgePercent size={24} />
+                                 </div>
+                                 <h3 className="font-bold text-gray-800">Lowest Prices</h3>
+                                 <p className="text-sm text-gray-500 mt-1">Best quality at wholesale prices</p>
+                              </div>
+                              <div className="flex flex-col items-center">
+                                 <div className="w-12 h-12 bg-pink-50 rounded-full flex items-center justify-center text-meesho-pink mb-3">
+                                    <Icons.Truck size={24} />
+                                 </div>
+                                 <h3 className="font-bold text-gray-800">Free Delivery</h3>
+                                 <p className="text-sm text-gray-500 mt-1">On all orders, no minimum value</p>
+                              </div>
+                              <div className="flex flex-col items-center">
+                                 <div className="w-12 h-12 bg-pink-50 rounded-full flex items-center justify-center text-meesho-pink mb-3">
+                                    <Icons.RotateCcw size={24} />
+                                 </div>
+                                 <h3 className="font-bold text-gray-800">Easy Returns</h3>
+                                 <p className="text-sm text-gray-500 mt-1">Simple return policy for all products</p>
+                              </div>
+                           </div>
+                        </div>
+
+                    </main>
+
+                    <Footer />
+                    <CartSidebar 
+                        isOpen={isCartOpen}
+                        onClose={closeCart}
+                        cartItems={cartItems}
+                        orders={orders}
+                        updateQuantity={updateQuantity}
+                        removeFromCart={removeFromCart}
+                        placeOrder={placeOrder}
+                        getTotalCartPrice={getTotalCartPrice}
+                    />
+                    <Chatbot />
+                </div>
+            );
+        };
+
+        // Render App
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
